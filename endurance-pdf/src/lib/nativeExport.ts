@@ -14,7 +14,10 @@ export async function savePdfFile(bytes:Uint8Array, filename:string):Promise<voi
     await Share.share({title:safeName, text:"PDF export", url:result.uri, dialogTitle:"Save PDF"});
     return;
   }
-  const blob=new Blob([bytes],{type:"application/pdf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  const safeBuffer = new ArrayBuffer(bytes.byteLength);
+new Uint8Array(safeBuffer).set(bytes);
+const blob = new Blob([safeBuffer], { type: "application/pdf" });
+const url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href=url;a.download=safeName;document.body.appendChild(a);a.click();a.remove();
   window.setTimeout(()=>URL.revokeObjectURL(url),30_000);
 }
